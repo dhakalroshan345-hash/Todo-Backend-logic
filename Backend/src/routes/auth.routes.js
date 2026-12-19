@@ -3,10 +3,13 @@ import { Router } from 'express';
 
 import {
     register,
-    login
+    login,
+    logout,
+    getMe
 } from '../controllers/auth.controller.js';
 
 import validate from '../middleware/validate.middleware.js';
+import protect from '../middleware/auth.middleware.js';
 
 import {
     registerSchema,
@@ -15,7 +18,31 @@ import {
 
 const router = Router();
 
-router.post('/register', validate(registerSchema), register);
-router.post('/login', validate(loginSchema), login);
+// Register a new account
+router.post(
+    '/register',
+    validate(registerSchema),
+    register
+);
+
+// Login an existing account
+router.post(
+    '/login',
+    validate(loginSchema),
+    login
+);
+
+// Logout and clear authentication cookie
+router.post(
+    '/logout',
+    logout
+);
+
+// Get currently authenticated user
+router.get(
+    '/me',
+    protect,
+    getMe
+);
 
 export default router;

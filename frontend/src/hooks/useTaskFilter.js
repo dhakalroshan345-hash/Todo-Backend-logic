@@ -18,17 +18,25 @@ function useTaskFilter(filterType = 'all') {
         const today = getLocalDateString(new Date());
 
         return tasks.filter(task => {
-            if (filterType === 'all') return true;
+            if (filterType === 'all') {
+                return true;
+            }
 
             if (filterType === 'completed') {
                 return task.isCompleted;
+            }
+
+            if (filterType === 'pending') {
+                return !task.isCompleted;
             }
 
             if (!task.dueDate || task.isCompleted) {
                 return false;
             }
 
-            const dueDate = getLocalDateString(new Date(task.dueDate));
+            const dueDate = getLocalDateString(
+                new Date(task.dueDate)
+            );
 
             if (filterType === 'today') {
                 return dueDate <= today;
@@ -40,10 +48,6 @@ function useTaskFilter(filterType = 'all') {
 
             if (filterType === 'overdue') {
                 return dueDate < today;
-            }
-
-            if (filterType === 'pending') {
-                return !task.isCompleted;
             }
 
             return true;

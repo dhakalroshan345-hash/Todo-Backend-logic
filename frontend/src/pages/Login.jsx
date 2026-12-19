@@ -7,8 +7,7 @@ import useAuth from '../hooks/useAuth';
 
 function Login() {
     const navigate = useNavigate();
-
-    const { setUser, setToken } = useAuth();
+    const { setUser } = useAuth();
 
     const [formData, setFormData] = useState({
         email: '',
@@ -19,25 +18,36 @@ function Login() {
     const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
+        const { name, value } = e.target;
+
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+
+        setError('');
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        if (!formData.email.trim() || !formData.password) {
+            setError('Please enter your email and password.');
+            return;
+        }
+
         setError('');
         setLoading(true);
 
         try {
-            const response = await authService.login(formData);
+            const response = await authService.login({
+                email: formData.email.trim(),
+                password: formData.password
+            });
 
             setUser(response.data);
-            setToken(response.token);
 
-            navigate('/dashboard');
+            navigate('/dashboard', { replace: true });
         } catch (error) {
             setError(
                 error.response?.data?.message ||
@@ -57,12 +67,16 @@ function Login() {
                 <div className="auth-heading">
                     <h1>TIDORA</h1>
                     <p>Welcome back</p>
-                    <span>Sign in to continue organizing your day.</span>
+                    <span>
+                        Sign in to continue organizing your day.
+                    </span>
                 </div>
 
                 <form onSubmit={handleSubmit}>
                     {error && (
-                        <p className="form-error">{error}</p>
+                        <p className="form-error" role="alert">
+                            {error}
+                        </p>
                     )}
 
                     <div className="form-group">
@@ -75,6 +89,7 @@ function Login() {
                             value={formData.email}
                             onChange={handleChange}
                             placeholder="Enter your email"
+                            autoComplete="email"
                             required
                         />
                     </div>
@@ -89,6 +104,7 @@ function Login() {
                             value={formData.password}
                             onChange={handleChange}
                             placeholder="Enter your password"
+                            autoComplete="current-password"
                             required
                         />
                     </div>

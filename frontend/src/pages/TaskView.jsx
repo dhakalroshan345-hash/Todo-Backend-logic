@@ -1,6 +1,6 @@
 
 import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Navigate } from 'react-router-dom';
 
 import Sidebar from '../components/Sidebar';
 import Topbar from '../components/Topbar';
@@ -43,16 +43,21 @@ function TaskView() {
     const { filter } = useParams();
     const { fetchTasks } = useTasks();
 
+    const validFilter = Object.hasOwn(pageDetails, filter);
+
+    const filteredTasks = useTaskFilter(
+        validFilter ? filter : 'all'
+    );
+
     useEffect(() => {
         fetchTasks();
     }, [fetchTasks]);
 
-    const validFilter = Object.hasOwn(pageDetails, filter)
-        ? filter
-        : 'all';
+    if (!validFilter) {
+        return <Navigate to="/dashboard" replace />;
+    }
 
-    const filteredTasks = useTaskFilter(validFilter);
-    const details = pageDetails[validFilter];
+    const details = pageDetails[filter];
 
     return (
         <div className="dashboard-layout">

@@ -1,7 +1,14 @@
 
 function TaskSkeleton() {
     return (
-        <div className="task-skeleton-list">
+        <div
+            className="task-skeleton-list"
+            aria-label="Loading tasks"
+            aria-busy="true"
+            role="status"
+        >
+            <span className="sr-only">Loading tasks...</span>
+
             {[1, 2, 3].map(item => (
                 <div className="task-skeleton" key={item}>
                     <div className="skeleton-left">

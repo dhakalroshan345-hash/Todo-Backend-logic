@@ -70,6 +70,9 @@ function taskReducer(state, action) {
                 error: ''
             };
 
+        case 'RESET_TASKS':
+            return initialState;
+
         default:
             return state;
     }
@@ -79,14 +82,14 @@ function getErrorMessage(error, fallback) {
     return error.response?.data?.message || fallback;
 }
 
-function TaskStateProvider({ children, token }) {
+function TaskStateProvider({ children, user }) {
     const [state, dispatch] = useReducer(taskReducer, initialState);
 
     const hasFetchedRef = useRef(false);
     const requestRef = useRef(false);
 
     const fetchTasks = useCallback(async () => {
-        if (!token || hasFetchedRef.current || requestRef.current) {
+        if (!user || hasFetchedRef.current || requestRef.current) {
             return;
         }
 
@@ -126,49 +129,37 @@ function TaskStateProvider({ children, token }) {
                 payload: false
             });
         }
-    }, [token]);
+    }, [user]);
 
     const addTask = async (taskData) => {
-        try {
-            const response = await taskService.createTask(taskData);
+        const response = await taskService.createTask(taskData);
 
-            dispatch({
-                type: 'ADD_TASK',
-                payload: response.data
-            });
+        dispatch({
+            type: 'ADD_TASK',
+            payload: response.data
+        });
 
-            return response.data;
-        } catch (error) {
-            throw error;
-        }
+        return response.data;
     };
 
     const editTask = async (id, taskData) => {
-        try {
-            const response = await taskService.updateTask(id, taskData);
+        const response = await taskService.updateTask(id, taskData);
 
-            dispatch({
-                type: 'UPDATE_TASK',
-                payload: response.data
-            });
+        dispatch({
+            type: 'UPDATE_TASK',
+            payload: response.data
+        });
 
-            return response.data;
-        } catch (error) {
-            throw error;
-        }
+        return response.data;
     };
 
     const removeTask = async (id) => {
-        try {
-            await taskService.deleteTask(id);
+        await taskService.deleteTask(id);
 
-            dispatch({
-                type: 'DELETE_TASK',
-                payload: id
-            });
-        } catch (error) {
-            throw error;
-        }
+        dispatch({
+            type: 'DELETE_TASK',
+            payload: id
+        });
     };
 
     const value = {
@@ -187,10 +178,13 @@ function TaskStateProvider({ children, token }) {
 }
 
 export function TaskProvider({ children }) {
-    const { token } = useAuth();
+    const { user } = useAuth();
 
     return (
-        <TaskStateProvider key={token || 'guest'} token={token}>
+        <TaskStateProvider
+            key={user?._id || 'guest'}
+            user={user}
+        >
             {children}
         </TaskStateProvider>
     );

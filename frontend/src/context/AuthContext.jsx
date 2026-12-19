@@ -1,60 +1,46 @@
 
-import { createContext, useState } from 'react';
+import {
+    createContext,
+    useEffect,
+    useState
+} from 'react';
 
-import { setAuthToken } from '../services/api';
+import authService from '../services/authService';
 
 const AuthContext = createContext();
 
-function getStoredUser() {
-    try {
-        const user = sessionStorage.getItem('user');
-        return user ? JSON.parse(user) : null;
-    } catch {
-        sessionStorage.removeItem('user');
-        return null;
-    }
-}
-
-function getStoredToken() {
-    const token = sessionStorage.getItem('token');
-
-    if (token) {
-        setAuthToken(token);
-    }
-
-    return token;
-}
-
 export function AuthProvider({ children }) {
-    const [user, setUserState] = useState(getStoredUser);
-    const [token, setTokenState] = useState(getStoredToken);
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-    const setUser = (userData) => {
-        setUserState(userData);
+    useEffect(() => {
+        const checkAuth = async () => {
+            try {
+                const response = await authService.getCurrentUser();
+                setUser(response.data);
+            } catch {
+                setUser(null);
+            } finally {
+                setLoading(false);
+            }
+        };
 
-        if (userData) {
-            sessionStorage.setItem('user', JSON.stringify(userData));
-        } else {
-            sessionStorage.removeItem('user');
-        }
-    };
+        checkAuth();
+    }, []);
 
-    const setToken = (tokenValue) => {
-        setTokenState(tokenValue);
-        setAuthToken(tokenValue);
-
-        if (tokenValue) {
-            sessionStorage.setItem('token', tokenValue);
-        } else {
-            sessionStorage.removeItem('token');
+    const logout = async () => {
+        try {
+            await authService.logout();
+        } finally {
+            setUser(null);
         }
     };
 
     const value = {
         user,
-        token,
         setUser,
-        setToken
+        logout,
+        loading
     };
 
     return (

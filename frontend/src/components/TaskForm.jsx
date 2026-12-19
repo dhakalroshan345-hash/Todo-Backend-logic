@@ -17,10 +17,12 @@ function TaskForm() {
     const [success, setSuccess] = useState('');
 
     const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
+        const { name, value } = e.target;
+
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
 
         setError('');
         setSuccess('');
@@ -91,7 +93,7 @@ function TaskForm() {
                     value={formData.title}
                     onChange={handleChange}
                     placeholder="What do you need to accomplish?"
-                    maxLength="120"
+                    maxLength={100}
                     required
                 />
             </div>
@@ -105,8 +107,8 @@ function TaskForm() {
                     value={formData.description}
                     onChange={handleChange}
                     placeholder="Add some details about your task..."
-                    rows="3"
-                    maxLength="3000"
+                    rows={3}
+                    maxLength={1000}
                 />
             </div>
 
@@ -122,10 +124,7 @@ function TaskForm() {
                 />
             </div>
 
-            <button
-                type="submit"
-                disabled={loading}
-            >
+            <button type="submit" disabled={loading}>
                 {loading ? 'Creating Task...' : 'Create Task'}
             </button>
         </form>

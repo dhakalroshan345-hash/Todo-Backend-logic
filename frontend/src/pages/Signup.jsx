@@ -7,8 +7,7 @@ import useAuth from '../hooks/useAuth';
 
 function Signup() {
     const navigate = useNavigate();
-
-    const { setUser, setToken } = useAuth();
+    const { setUser } = useAuth();
 
     const [formData, setFormData] = useState({
         name: '',
@@ -20,25 +19,51 @@ function Signup() {
     const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
+        const { name, value } = e.target;
+
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+
+        setError('');
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        if (
+            !formData.name.trim() ||
+            !formData.email.trim() ||
+            !formData.password
+        ) {
+            setError('Please complete all required fields.');
+            return;
+        }
+
+        if (formData.name.trim().length < 2) {
+            setError('Name must contain at least 2 characters.');
+            return;
+        }
+
+        if (formData.password.length < 8) {
+            setError('Password must contain at least 8 characters.');
+            return;
+        }
+
         setError('');
         setLoading(true);
 
         try {
-            const response = await authService.register(formData);
+            const response = await authService.register({
+                name: formData.name.trim(),
+                email: formData.email.trim(),
+                password: formData.password
+            });
 
             setUser(response.data);
-            setToken(response.token);
 
-            navigate('/dashboard');
+            navigate('/dashboard', { replace: true });
         } catch (error) {
             setError(
                 error.response?.data?.message ||
@@ -58,12 +83,16 @@ function Signup() {
                 <div className="auth-heading">
                     <h1>TIDORA</h1>
                     <p>Create your account</p>
-                    <span>Start organizing your work with TIDORA.</span>
+                    <span>
+                        Start organizing your work with TIDORA.
+                    </span>
                 </div>
 
                 <form onSubmit={handleSubmit}>
                     {error && (
-                        <p className="form-error">{error}</p>
+                        <p className="form-error" role="alert">
+                            {error}
+                        </p>
                     )}
 
                     <div className="form-group">
@@ -76,6 +105,9 @@ function Signup() {
                             value={formData.name}
                             onChange={handleChange}
                             placeholder="Enter your name"
+                            autoComplete="name"
+                            minLength={2}
+                            maxLength={50}
                             required
                         />
                     </div>
@@ -90,6 +122,8 @@ function Signup() {
                             value={formData.email}
                             onChange={handleChange}
                             placeholder="Enter your email"
+                            autoComplete="email"
+                            maxLength={254}
                             required
                         />
                     </div>
@@ -104,7 +138,9 @@ function Signup() {
                             value={formData.password}
                             onChange={handleChange}
                             placeholder="Create a password"
-                            minLength="8"
+                            autoComplete="new-password"
+                            minLength={8}
+                            maxLength={72}
                             required
                         />
                     </div>

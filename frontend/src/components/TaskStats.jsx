@@ -66,7 +66,14 @@ function TaskStats() {
                     <strong>{progress}%</strong>
                 </div>
 
-                <div className="progress-track">
+                <div
+                    className="progress-track"
+                    role="progressbar"
+                    aria-label="Overall task completion"
+                    aria-valuenow={progress}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                >
                     <div
                         className="progress-fill"
                         style={{ width: `${progress}%` }}

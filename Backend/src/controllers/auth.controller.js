@@ -1,17 +1,46 @@
 
 import jwt from 'jsonwebtoken';
+
 import User from '../models/user.model.js';
 import AppError from '../utils/error.js';
 import asyncHandler from '../utils/asyncHandler.js';
 
+const COOKIE_NAME = 'token';
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 24 * 60 * 60 * 1000
+};
+
 // Generate JWT
 const generateToken = (userId) => {
+    if (!process.env.JWT_SECRET) {
+        throw new AppError('Authentication service is unavailable', 500);
+    }
+
     return jwt.sign(
-        { id: userId },
+        { id: userId.toString() },
         process.env.JWT_SECRET,
         { expiresIn: '1d' }
     );
 };
+
+// Send authentication cookie
+const sendAuthCookie = (res, userId) => {
+    const token = generateToken(userId);
+
+    res.cookie(COOKIE_NAME, token, cookieOptions);
+};
+
+// Return safe user information
+const getUserData = (user) => ({
+    id: user._id,
+    name: user.name,
+    email: user.email
+});
 
 // Register user
 export const register = asyncHandler(async (req, res) => {
@@ -29,17 +58,12 @@ export const register = asyncHandler(async (req, res) => {
         password
     });
 
-    const token = generateToken(user._id);
+    sendAuthCookie(res, user._id);
 
     res.status(201).json({
         success: true,
         message: 'Account created successfully',
-        token,
-        data: {
-            id: user._id,
-            name: user.name,
-            email: user.email
-        }
+        data: getUserData(user)
     });
 });
 
@@ -53,16 +77,31 @@ export const login = asyncHandler(async (req, res) => {
         throw new AppError('Invalid email or password', 401);
     }
 
-    const token = generateToken(user._id);
+    sendAuthCookie(res, user._id);
 
     res.status(200).json({
         success: true,
         message: 'Login successful',
-        token,
-        data: {
-            id: user._id,
-            name: user.name,
-            email: user.email
-        }
+        data: getUserData(user)
+    });
+});
+
+// Logout user
+export const logout = asyncHandler(async (req, res) => {
+    const { maxAge, ...clearOptions } = cookieOptions;
+
+    res.clearCookie(COOKIE_NAME, clearOptions);
+
+    res.status(200).json({
+        success: true,
+        message: 'Logged out successfully'
+    });
+});
+
+// Get current authenticated user
+export const getMe = asyncHandler(async (req, res) => {
+    res.status(200).json({
+        success: true,
+        data: getUserData(req.user)
     });
 });

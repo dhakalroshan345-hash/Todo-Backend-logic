@@ -156,10 +156,12 @@ function TaskList({ tasksToDisplay, emptyTitle, emptyDescription }) {
 
     // Update edit form
     const handleEditChange = (e) => {
-        setEditData({
-            ...editData,
-            [e.target.name]: e.target.value
-        });
+        const { name, value } = e.target;
+
+        setEditData(prev => ({
+            ...prev,
+            [name]: value
+        }));
     };
 
     // Save edited task
@@ -175,9 +177,9 @@ function TaskList({ tasksToDisplay, emptyTitle, emptyDescription }) {
 
         try {
             await editTask(id, {
-                ...editData,
                 title: editData.title.trim(),
-                dueDate: editData.dueDate || undefined
+                description: editData.description.trim(),
+                dueDate: editData.dueDate || null
             });
 
             setEditingId(null);
@@ -275,7 +277,7 @@ function TaskList({ tasksToDisplay, emptyTitle, emptyDescription }) {
                                             name="title"
                                             value={editData.title}
                                             onChange={handleEditChange}
-                                            maxLength="120"
+                                            maxLength={100}
                                             required
                                         />
 
@@ -283,8 +285,8 @@ function TaskList({ tasksToDisplay, emptyTitle, emptyDescription }) {
                                             name="description"
                                             value={editData.description}
                                             onChange={handleEditChange}
-                                            rows="3"
-                                            maxLength="3000"
+                                            rows={3}
+                                            maxLength={1000}
                                         />
 
                                         <input
@@ -323,6 +325,7 @@ function TaskList({ tasksToDisplay, emptyTitle, emptyDescription }) {
                                                 checked={task.isCompleted}
                                                 disabled={actionLoading === task._id}
                                                 onChange={() => handleToggle(task)}
+                                                aria-label={`Mark ${task.title} as ${task.isCompleted ? 'pending' : 'completed'}`}
                                             />
 
                                             <div>

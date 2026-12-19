@@ -1,5 +1,7 @@
 
-/* Tablet screens */
+/* =================================
+   TABLET SCREENS
+================================= */
 
 @media (max-width: 900px) {
     .sidebar {
@@ -10,9 +12,19 @@
     .dashboard-main {
         padding: 28px 25px;
     }
+
+    .topbar-heading h1 {
+        font-size: 26px;
+    }
+
+    .task-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
-/* Mobile screens */
+/* =================================
+   MOBILE SCREENS
+================================= */
 
 @media (max-width: 600px) {
     .dashboard-layout {
@@ -20,7 +32,9 @@
     }
 
     .sidebar {
-        width: 100%;
+        position: relative;
+        width: auto;
+        height: auto;
         min-height: auto;
         padding: 18px;
     }
@@ -41,10 +55,12 @@
     }
 
     .logout-button {
+        width: 100%;
         margin-top: 15px;
     }
 
     .dashboard-main {
+        width: auto;
         padding: 22px 16px;
     }
 
@@ -67,7 +83,53 @@
         padding: 15px;
     }
 
+    .task-actions {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
     .delete-button {
         padding: 8px 10px;
+    }
+
+    .task-toolbar {
+        flex-direction: column;
+    }
+
+    .task-sort {
+        width: 100%;
+    }
+}
+
+/* =================================
+   EXTRA SMALL SCREENS
+================================= */
+
+@media (max-width: 400px) {
+    .dashboard-main {
+        padding: 18px 12px;
+    }
+
+    .sidebar {
+        padding: 15px;
+    }
+
+    .sidebar-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .nav-link {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .task-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .progress-card {
+        grid-column: span 1;
     }
 }

@@ -19,7 +19,11 @@ export const createTask = asyncHandler(async (req, res) => {
 
 // Get all tasks
 export const getTasks = asyncHandler(async (req, res) => {
-    const { completed, page, limit } = req.validated.query;
+    const {
+        completed,
+        page = 1,
+        limit = 10
+    } = req.validated.query;
 
     const filter = {
         user: req.user._id
@@ -29,13 +33,17 @@ export const getTasks = asyncHandler(async (req, res) => {
         filter.isCompleted = completed === 'true';
     }
 
-    const skip = (page - 1) * limit;
+    const safePage = Math.max(1, Number(page));
+    const safeLimit = Math.min(100, Math.max(1, Number(limit)));
+
+    const skip = (safePage - 1) * safeLimit;
 
     const [tasks, total] = await Promise.all([
         Task.find(filter)
             .sort({ createdAt: -1 })
             .skip(skip)
-            .limit(limit),
+            .limit(safeLimit),
+
         Task.countDocuments(filter)
     ]);
 
@@ -45,9 +53,9 @@ export const getTasks = asyncHandler(async (req, res) => {
         data: tasks,
         pagination: {
             total,
-            page,
-            limit,
-            totalPages: Math.ceil(total / limit)
+            page: safePage,
+            limit: safeLimit,
+            totalPages: Math.ceil(total / safeLimit)
         }
     });
 });

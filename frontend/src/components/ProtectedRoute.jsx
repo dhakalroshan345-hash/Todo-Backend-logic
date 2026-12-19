@@ -4,9 +4,17 @@ import { Navigate, Outlet } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 
 function ProtectedRoute() {
-    const { token } = useAuth();
+    const { user, loading } = useAuth();
 
-    if (!token) {
+    if (loading) {
+        return (
+            <div className="auth-loading">
+                <p>Checking authentication...</p>
+            </div>
+        );
+    }
+
+    if (!user) {
         return <Navigate to="/login" replace />;
     }
 

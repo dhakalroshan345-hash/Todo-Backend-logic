@@ -1,17 +1,28 @@
 
+import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 
 import useAuth from '../hooks/useAuth';
 
 function Sidebar() {
     const navigate = useNavigate();
-    const { setUser, setToken } = useAuth();
+    const { logout } = useAuth();
 
-    const handleLogout = () => {
-        setUser(null);
-        setToken(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
 
-        navigate('/login', { replace: true });
+    const handleLogout = async () => {
+        setLoading(true);
+        setError('');
+
+        try {
+            await logout();
+            navigate('/login', { replace: true });
+        } catch {
+            setError('Unable to log out. Please try again.');
+        } finally {
+            setLoading(false);
+        }
     };
 
     const navItems = [
@@ -44,12 +55,19 @@ function Sidebar() {
                 ))}
             </nav>
 
+            {error && (
+                <p className="form-error" role="alert">
+                    {error}
+                </p>
+            )}
+
             <button
                 type="button"
                 className="logout-button"
                 onClick={handleLogout}
+                disabled={loading}
             >
-                Log Out
+                {loading ? 'Logging out...' : 'Log Out'}
             </button>
         </aside>
     );

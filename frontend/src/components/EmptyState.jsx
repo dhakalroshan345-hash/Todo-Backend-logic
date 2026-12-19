@@ -1,8 +1,8 @@
 
 function EmptyState({ title, description }) {
     return (
-        <div className="empty-state">
-            <div className="empty-state-icon">
+        <div className="empty-state" role="status">
+            <div className="empty-state-icon" aria-hidden="true">
                 <svg
                     viewBox="0 0 24 24"
                     width="42"
