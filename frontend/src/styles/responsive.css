@@ -1,0 +1,73 @@
+
+/* Tablet screens */
+
+@media (max-width: 900px) {
+    .sidebar {
+        width: 200px;
+        padding: 25px 15px;
+    }
+
+    .dashboard-main {
+        padding: 28px 25px;
+    }
+}
+
+/* Mobile screens */
+
+@media (max-width: 600px) {
+    .dashboard-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+        padding: 18px;
+    }
+
+    .sidebar-brand {
+        margin-bottom: 20px;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .nav-link {
+        padding: 9px 11px;
+        font-size: 12px;
+    }
+
+    .logout-button {
+        margin-top: 15px;
+    }
+
+    .dashboard-main {
+        padding: 22px 16px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-bottom: 28px;
+    }
+
+    .topbar-heading h1 {
+        font-size: 23px;
+    }
+
+    .task-form {
+        padding: 18px;
+    }
+
+    .task-item {
+        align-items: flex-start;
+        padding: 15px;
+    }
+
+    .delete-button {
+        padding: 8px 10px;
+    }
+}

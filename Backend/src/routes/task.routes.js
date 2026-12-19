@@ -1,3 +1,4 @@
+
 import { Router } from 'express';
 
 import {
@@ -9,6 +10,7 @@ import {
 } from '../controllers/task.controller.js';
 
 import validate from '../middleware/validate.middleware.js';
+import protect from '../middleware/auth.middleware.js';
 
 import {
     createTaskSchema,
@@ -17,6 +19,8 @@ import {
 } from '../validators/task.validator.js';
 
 const router = Router();
+
+router.use(protect);
 
 router.post('/', validate(createTaskSchema), createTask);
 router.get('/', validate(taskQuerySchema), getTasks);

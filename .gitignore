@@ -1,4 +1,20 @@
+
+# Dependencies
 node_modules/
+
+# Environment variables
 .env
-coverage/
+.env.*
+!.env.example
+
+# Production builds
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# System files
 .DS_Store
+Thumbs.db

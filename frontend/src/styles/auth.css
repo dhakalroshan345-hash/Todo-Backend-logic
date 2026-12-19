@@ -1,0 +1,271 @@
+
+/* Animated authentication background */
+
+.login-page,
+.signup-page {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+    background: linear-gradient(
+        135deg,
+        #10182b,
+        #172747,
+        #10182b,
+        #20204a
+    );
+    background-size: 300% 300%;
+    animation: backgroundMove 14s ease infinite;
+}
+
+/* Floating background lights */
+
+.login-page::before,
+.signup-page::before {
+    content: '';
+    position: fixed;
+    width: 420px;
+    height: 420px;
+    top: -120px;
+    left: -100px;
+    border-radius: 50%;
+    background: rgba(67, 139, 255, 0.35);
+    filter: blur(100px);
+    animation: floatLight 9s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+.login-page::after,
+.signup-page::after {
+    content: '';
+    position: fixed;
+    width: 400px;
+    height: 400px;
+    bottom: -150px;
+    right: -100px;
+    border-radius: 50%;
+    background: rgba(135, 85, 255, 0.3);
+    filter: blur(100px);
+    animation: floatLight 11s ease-in-out infinite alternate-reverse;
+    pointer-events: none;
+}
+
+/* Login and signup headings */
+
+.login-page h1,
+.signup-page h1 {
+    position: relative;
+    z-index: 1;
+    color: #FFFFFF;
+    font-size: 32px;
+    margin-bottom: 10px;
+    animation: fadeUp 0.7s ease both;
+}
+
+.login-page > p,
+.signup-page > p {
+    position: relative;
+    z-index: 1;
+    color: #B5C3DD;
+    font-size: 14px;
+    margin-bottom: 25px;
+    animation: fadeUp 0.9s ease both;
+}
+
+/* Glass-style form */
+
+.login-page form,
+.signup-page form {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    padding: 32px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: formAppear 0.8s ease both;
+}
+
+.login-page form div,
+.signup-page form div {
+    margin-bottom: 19px;
+}
+
+.login-page label,
+.signup-page label {
+    display: block;
+    color: #E0E9FA;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.login-page input,
+.signup-page input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 9px;
+    background: rgba(12, 22, 42, 0.65);
+    color: #FFFFFF;
+    font-size: 14px;
+}
+
+.login-page input::placeholder,
+.signup-page input::placeholder {
+    color: #91A2C0;
+}
+
+.login-page input:focus,
+.signup-page input:focus {
+    border-color: #438BFF;
+    box-shadow: 0 0 0 3px rgba(67, 139, 255, 0.18);
+}
+
+/* Submit button */
+
+.login-page form button,
+.signup-page form button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(110deg, #438BFF, #7165FF);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(67, 139, 255, 0.25);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.login-page form button:hover,
+.signup-page form button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(67, 139, 255, 0.4);
+}
+
+.login-page form button:disabled,
+.signup-page form button:disabled {
+    transform: none;
+}
+
+/* Error messages */
+
+.login-page form > p,
+.signup-page form > p {
+    color: #FFAAAA;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+/* Bottom navigation text */
+
+.login-page > p:last-child,
+.signup-page > p:last-child {
+    position: relative;
+    z-index: 1;
+    margin-top: 22px;
+    margin-bottom: 0;
+}
+
+.login-page a,
+.signup-page a {
+    color: #75AAFF;
+    font-weight: 700;
+}
+
+.login-page a:hover,
+.signup-page a:hover {
+    color: #FFFFFF;
+}
+
+/* Animations */
+
+@keyframes backgroundMove {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@keyframes floatLight {
+    from {
+        transform: translate(0, 0) scale(1);
+    }
+
+    to {
+        transform: translate(100px, 80px) scale(1.2);
+    }
+}
+
+@keyframes formAppear {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+    .login-page form,
+    .signup-page form {
+        padding: 24px;
+    }
+
+    .login-page h1,
+    .signup-page h1 {
+        font-size: 27px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .login-page,
+    .signup-page,
+    .login-page::before,
+    .login-page::after,
+    .signup-page::before,
+    .signup-page::after,
+    .login-page h1,
+    .signup-page h1,
+    .login-page > p,
+    .signup-page > p,
+    .login-page form,
+    .signup-page form {
+        animation: none;
+    }
+}
